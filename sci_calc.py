@@ -235,8 +235,8 @@ def run_gui():
     # ---------- history panel
     tk.Label(right, text="HISTORY", font=f_small, bg=T.panel,
              fg=T.dim, anchor="w").pack(fill="x")
-    tk.Label(right, text="click an entry to load & edit it", font=f_small,
-             bg=T.panel, fg=T.dim, anchor="w").pack(fill="x", pady=(0, 6))
+    tk.Label(right, text="click to load & edit  ·  right-click or Delete to remove",
+             font=f_small, bg=T.panel, fg=T.dim, anchor="w").pack(fill="x", pady=(0, 6))
 
     hist_frame = tk.Frame(right, bg=T.hist_bg)
     hist_frame.pack(fill="both", expand=True)
@@ -274,6 +274,34 @@ def run_gui():
             root.after_idle(grab_focus)
 
     listbox.bind("<<ListboxSelect>>", on_history_click)
+
+    def delete_history_item(index):
+        if 0 <= index < len(history):
+            del history[index]
+            save_history()
+            refresh_history()
+
+    def delete_selected(_event=None):
+        sel = listbox.curselection()
+        if sel:
+            delete_history_item(sel[0])
+
+    listbox.bind("<Delete>", delete_selected)
+    listbox.bind("<BackSpace>", delete_selected)
+
+    hist_menu = tk.Menu(listbox, tearoff=0, bg=T.panel, fg=T.hist_fg,
+                        activebackground=T.sel, activeforeground=T.result_fg,
+                        bd=0)
+    hist_menu.add_command(label="Delete entry")
+
+    def show_history_menu(event):
+        index = listbox.nearest(event.y)
+        if index < 0 or index >= len(history):
+            return
+        hist_menu.entryconfig(0, command=lambda i=index: delete_history_item(i))
+        hist_menu.tk_popup(event.x_root, event.y_root)
+
+    listbox.bind("<Button-3>", show_history_menu)
 
     def clear_history():
         if messagebox.askyesno("Clear history", "Delete all history entries?"):
