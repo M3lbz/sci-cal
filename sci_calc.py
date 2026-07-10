@@ -224,8 +224,12 @@ def run_gui():
     entry.focus_set()
 
     result_var = tk.StringVar(value="0")
-    result_lbl = tk.Label(display, textvariable=result_var, font=f_res,
-                          bg=T.display, fg=T.result_fg, anchor="e")
+    result_lbl = tk.Entry(display, textvariable=result_var, font=f_res,
+                          justify="right", bd=0, bg=T.display, fg=T.result_fg,
+                          readonlybackground=T.display, relief="flat",
+                          highlightthickness=0, insertwidth=0,
+                          selectbackground=T.sel, selectforeground=T.result_fg,
+                          state="readonly")
     result_lbl.pack(fill="x")
 
     # ---------- history panel
@@ -259,8 +263,15 @@ def run_gui():
         sel = listbox.curselection()
         if sel:
             expr_var.set(history[sel[0]]["expr"])
-            entry.focus_set()
-            entry.icursor("end")
+
+            def grab_focus():
+                entry.focus_set()
+                entry.icursor("end")
+
+            # deferred: Listbox's own <Button-1> binding grabs focus
+            # right after this event handler returns, so focus_set()
+            # here would just get overridden without the after_idle
+            root.after_idle(grab_focus)
 
     listbox.bind("<<ListboxSelect>>", on_history_click)
 
