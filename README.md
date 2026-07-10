@@ -5,6 +5,7 @@ A desktop scientific calculator with one feature most calculators get wrong: the
 ## Features
 
 - **Editable history**: every calculation is saved as the full equation plus its result. Click an entry to load and edit it. Edited equations are recalculated and added as new entries.
+- **Removable history entries**: right-click an entry (or select it and press Delete/Backspace) to remove just that one, without clearing everything else.
 - **Persistent memory**: history is saved to disk and survives closing the app.
 - **High precision**: 50 significant digits internally, 20 displayed. Floating point behaves the way you'd expect, so `0.1 + 0.2` gives exactly `0.3`.
 - **Full scientific function set**: trig and inverse trig (with DEG/RAD toggle), hyperbolics, `ln`, `log`, `exp`, `sqrt`, powers via `^`, factorials via `!`, `pi`, `e`, `mod`, `abs`, `floor`, `ceil`.
@@ -42,6 +43,8 @@ mod(10, 3)         -> 1
 ```
 
 To edit a past calculation, click it in the history panel on the right. The equation loads into the input box where you can change it and press Enter. The edited version is added as a new history entry.
+
+To remove a single entry, right-click it and choose "Delete entry", or select it and press Delete/Backspace.
 
 The DEG/RAD button switches angle modes for `sin`, `cos`, `tan` and their inverses.
 
