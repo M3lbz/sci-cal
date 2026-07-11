@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sci-calc"
+description = "Scientific calculator with editable, persistent history"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+dependencies = ["mpmath>=1.3"]
+dynamic = ["version"]
+
+[project.gui-scripts]
+sci-calc = "sci_calc:run_gui"
+
+[project.urls]
+Homepage = "https://github.com/M3lbz/sci-cal"
+Releases = "https://github.com/M3lbz/sci-cal/releases"
+
+[tool.setuptools]
+py-modules = ["sci_calc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sci_calc.__version__" }
