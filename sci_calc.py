@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+__version__ = "1.0.0"
+
 try:
     from mpmath import mp, mpf, mpc, sin, cos, tan, asin, acos, atan, \
         sinh, cosh, tanh, log, log10, sqrt, exp, factorial, floor, ceil, \
@@ -192,7 +194,7 @@ def run_gui():
 
     # ---------- window
     root = tk.Tk()
-    root.title("Scientific Calculator")
+    root.title(f"Scientific Calculator {__version__}")
     root.configure(bg=T.bg)
     root.minsize(880, 560)
 

@@ -1,0 +1,99 @@
+name: Release
+
+# Builds executables for every platform and publishes a GitHub Release
+# whenever a semantic-version tag (v1.2.3) is pushed.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    name: Verify tag matches __version__
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare tag to sci_calc.__version__
+        run: |
+          code_version=$(grep -Po '(?<=^__version__ = ")[^"]+' sci_calc.py)
+          tag_version="${GITHUB_REF_NAME#v}"
+          echo "code=$code_version tag=$tag_version"
+          if [ "$code_version" != "$tag_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match __version__ = \"$code_version\" in sci_calc.py"
+            exit 1
+          fi
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: check-version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows-x64
+          - os: macos-latest
+            target: macos-arm64
+          - os: macos-13
+            target: macos-x64
+          - os: ubuntu-latest
+            target: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install mpmath pyinstaller
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build executable
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          case "${{ matrix.target }}" in
+            windows-x64)
+              pyinstaller --onefile --windowed --name sci-calc sci_calc.py
+              mv dist/sci-calc.exe "sci-calc-$VERSION-windows-x64.exe"
+              ;;
+            macos-*)
+              pyinstaller --windowed --name SciCalc sci_calc.py
+              ditto -c -k --keepParent dist/SciCalc.app "sci-calc-$VERSION-${{ matrix.target }}.zip"
+              ;;
+            linux-x64)
+              pyinstaller --onefile --name sci-calc sci_calc.py
+              mv dist/sci-calc "sci-calc-$VERSION-linux-x64"
+              ;;
+          esac
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sci-calc-${{ matrix.target }}
+          path: sci-calc-*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Create release with binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sci-calc-*
+          generate_release_notes: true
